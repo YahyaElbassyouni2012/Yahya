@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projet Canada</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fa;
+}
+
+header {
+  background: linear-gradient(135deg, #d62828, #a81e1e);
+  color: white;
+  text-align: center;
+  padding: 30px 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  animation: slideDown 0.6s ease-out;
+}
+header h1 { font-size: 1.8rem; margin-bottom: 6px; }
+header p  { opacity: 0.85; font-size: 1rem; }
+
+@keyframes slideDown {
+  from { transform: translateY(-60px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: white;
+  padding: 12px 10px;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+nav button {
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  background: #eee;
+  cursor: pointer;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+nav button:hover {
+  background: #d62828;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(214,40,40,0.3);
+}
+nav button.active-btn {
+  background: #d62828;
+  color: white;
+  border-color: #a81e1e;
+}
+
+.slide-wrapper {
+  position: relative;
+  max-width: 980px;
+  margin: 30px auto;
+  padding: 0 60px;
+}
+
+.arrow-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #d62828;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(214,40,40,0.35);
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+.arrow-btn:hover {
+  background: #a81e1e;
+  transform: translateY(-50%) scale(1.1);
+}
+.arrow-btn.left  { left: 4px; }
+.arrow-btn.right { right: 4px; }
+.arrow-btn:disabled {
+  background: #ccc;
+  box-shadow: none;
+  cursor: default;
+  transform: translateY(-50%);
+}
+
+.page {
+  display: none;
+  background: white;
+  padding: 28px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.page.active {
+  display: block;
+  animation: fadeSlideIn 0.4s ease-out;
+}
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+  color: #d62828;
+  margin-bottom: 14px;
+  font-size: 1.5rem;
+  border-left: 5px solid #d62828;
+  padding-left: 12px;
+}
+p {
+  line-height: 1.8;
+  color: #333;
+  font-size: 1.05rem;
+}
+
+.imgbox {
+  width: 100%;
+  height: 300px;
+  margin-top: 18px;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  background: #e8e8e8;
+}
+.imgbox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.4s ease;
+}
+.imgbox img.loaded {
+  opacity: 1;
+  animation: zoomIn 0.5s ease-out;
+}
+.imgbox img:hover { transform: scale(1.03); }
+.imgbox.contain img {
+  object-fit: contain;
+  padding: 10px;
+  background: white;
+}
+@keyframes zoomIn {
+  from { transform: scale(1.07); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f0f0;
+  border-radius: 12px;
+  transition: opacity 0.3s ease;
+}
+.loader.hidden { opacity: 0; pointer-events: none; }
+.spinner {
+  width: 40px; height: 40px;
+  border: 4px solid #ddd;
+  border-top-color: #d62828;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.imgcaption {
+  font-size: 0.78rem;
+  color: #999;
+  text-align: right;
+  margin-top: 6px;
+}
+
+.page-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 22px;
+}
+.page-nav span { color: #aaa; font-size: 0.9rem; }
+.page-nav button {
+  padding: 9px 20px;
+  background: #d62828;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+.page-nav button:hover {
+  background: #a81e1e;
+  transform: translateY(-1px);
+}
+.page-nav button:disabled {
+  background: #ddd;
+  color: #aaa;
+  cursor: default;
+  transform: none;
+}
+
+footer {
+  background: linear-gradient(135deg, #d62828, #a81e1e);
+  color: white;
+  text-align: center;
+  padding: 18px;
+  margin-top: 20px;
+  font-size: 0.95rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🇨🇦 Projet de recherche : Le Canada</h1>
+  <p>Par : Yahya Elbassyouni</p>
+</header>
+
+<nav id="nav">
+  <button onclick="show(1)" class="active-btn">1</button>
+  <button onclick="show(2)">2</button>
+  <button onclick="show(3)">3</button>
+  <button onclick="show(4)">4</button>
+  <button onclick="show(5)">5</button>
+  <button onclick="show(6)">6</button>
+  <button onclick="show(7)">7</button>
+  <button onclick="show(8)">8</button>
+  <button onclick="show(9)">9</button>
+  <button onclick="show(10)">10</button>
+  <button onclick="show(11)">11</button>
+  <button onclick="show(12)">12</button>
+  <button onclick="show(13)">13</button>
+  <button onclick="show(14)">14</button>
+  <button onclick="show(15)">15</button>
+  <button onclick="show(16)">16</button>
+  <button onclick="show(17)">17</button>
+  <button onclick="show(18)">18</button>
+  <button onclick="show(19)">19</button>
+</nav>
+
+<div class="slide-wrapper">
+  <button class="arrow-btn left"  id="arrowL" onclick="prev()" disabled>&#8592;</button>
+  <button class="arrow-btn right" id="arrowR" onclick="next()">&#8594;</button>
+
+  <!-- 1 -->
+  <div class="page active" id="p1">
+    <h2>1. Nom du pays</h2>
+    <p>Le nom Canada provient du mot iroquoien <em>kanata</em>, qui signifiait initialement <strong>village</strong> ou <strong>établissement humain</strong> dans les langues autochtones.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Canada" alt="Canada" onload="imgLoaded(this)" onerror="imgFallback(this,'canada-landscape')">
+    </div>
+    <p class="imgcaption">Paysage canadien — Wikipedia</p>
+    <div class="page-nav">
+      <button disabled>&#8592; Précédent</button>
+      <span>Page 1 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="page" id="p2">
+    <h2>2. Drapeau</h2>
+    <p>Le drapeau du Canada est composé de deux bandes rouges et d'un centre blanc contenant une feuille d'érable rouge symbolisant l'identité nationale.</p>
+    <div class="imgbox contain">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Flag of Canada" alt="Drapeau du Canada" onload="imgLoaded(this)" onerror="imgFallback(this,'canada-flag')">
+    </div>
+    <p class="imgcaption">Drapeau officiel du Canada — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 2 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="page" id="p3">
+    <h2>3. Armoiries</h2>
+    <p>Les armoiries du Canada représentent l'histoire royale et les influences européennes combinées dans un symbole national officiel très détaillé.</p>
+    <div class="imgbox contain">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Coat of arms of Canada" alt="Armoiries du Canada" onload="imgLoaded(this)" onerror="imgFallback(this,'coat-of-arms')">
+    </div>
+    <p class="imgcaption">Armoiries officielles du Canada — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 3 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="page" id="p4">
+    <h2>4. Géographie</h2>
+    <p>Le Canada est situé en Amérique du Nord et possède une immense superficie comprenant forêts, montagnes, et vastes territoires glacés au nord.</p>
+    <div class="imgbox contain">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Geography of Canada" alt="Carte du Canada" onload="imgLoaded(this)" onerror="imgFallback(this,'canada-map')">
+    </div>
+    <p class="imgcaption">Géographie du Canada — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 4 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="page" id="p5">
+    <h2>5. Océans</h2>
+    <p>Le Canada est entouré par trois océans importants appelés Atlantique, Pacifique et Arctique qui influencent fortement son climat et son économie.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Arctic Ocean" alt="Océan Arctique" onload="imgLoaded(this)" onerror="imgFallback(this,'arctic-ocean')">
+    </div>
+    <p class="imgcaption">Océan Arctique — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 5 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="page" id="p6">
+    <h2>6. Faits importants</h2>
+    <p>Le Canada est le deuxième plus grand pays du monde en superficie totale et possède d'immenses ressources naturelles très importantes pour son économie.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Canadian Rockies" alt="Rocheuses canadiennes" onload="imgLoaded(this)" onerror="imgFallback(this,'canadian-rockies')">
+    </div>
+    <p class="imgcaption">Montagnes Rocheuses canadiennes — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 6 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="page" id="p7">
+    <h2>7. Région physique</h2>
+    <p>Le territoire canadien comprend les montagnes Rocheuses, de grandes forêts boréales et des milliers de lacs répartis sur tout le pays.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Moraine Lake" alt="Lac Moraine" onload="imgLoaded(this)" onerror="imgFallback(this,'moraine-lake')">
+    </div>
+    <p class="imgcaption">Lac Moraine, parc national Banff — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 7 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="page" id="p8">
+    <h2>8. Population</h2>
+    <p>Le Canada compte environ quarante et un millions d'habitants répartis principalement dans les grandes villes situées près de la frontière américaine.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Toronto" alt="Toronto" onload="imgLoaded(this)" onerror="imgFallback(this,'toronto')">
+    </div>
+    <p class="imgcaption">Toronto, ville la plus peuplée du Canada — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 8 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="page" id="p9">
+    <h2>9. Capitale</h2>
+    <p>La capitale du Canada est Ottawa, une ville importante située dans la province de l'Ontario, connue pour son parlement et son histoire politique.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Ottawa" alt="Ottawa" onload="imgLoaded(this)" onerror="imgFallback(this,'ottawa')">
+    </div>
+    <p class="imgcaption">Ottawa, capitale du Canada — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 9 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="page" id="p10">
+    <h2>10. Ressources</h2>
+    <p>Le Canada possède des ressources naturelles importantes comme le pétrole, le gaz naturel, le bois, les minerais et les ressources hydrauliques abondantes.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Boreal forest" alt="Forêt boréale" onload="imgLoaded(this)" onerror="imgFallback(this,'boreal-forest')">
+    </div>
+    <p class="imgcaption">Forêt boréale canadienne — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 10 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <div class="page" id="p11">
+    <h2>11. Tourisme</h2>
+    <p>Les attractions touristiques incluent les chutes du Niagara, le parc national Banff et la tour CN qui attirent des millions de visiteurs chaque année.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Niagara Falls" alt="Chutes du Niagara" onload="imgLoaded(this)" onerror="imgFallback(this,'niagara-falls')">
+    </div>
+    <p class="imgcaption">Chutes du Niagara — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 11 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 12 -->
+  <div class="page" id="p12">
+    <h2>12. Grandes villes</h2>
+    <p>Les grandes villes canadiennes comme Toronto, Montréal, Vancouver et Ottawa sont des centres économiques, culturels et politiques très importants.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Vancouver" alt="Vancouver" onload="imgLoaded(this)" onerror="imgFallback(this,'vancouver')">
+    </div>
+    <p class="imgcaption">Vancouver, Colombie-Britannique — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 12 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 13 -->
+  <div class="page" id="p13">
+    <h2>13. Climat</h2>
+    <p>Le climat du Canada varie énormément selon les régions, avec des hivers très froids et des étés généralement chauds et agréables.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Blizzard" alt="Hiver canadien" onload="imgLoaded(this)" onerror="imgFallback(this,'winter-blizzard')">
+    </div>
+    <p class="imgcaption">Tempête de neige — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 13 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 14 -->
+  <div class="page" id="p14">
+    <h2>14. Eau</h2>
+    <p>Le Canada possède une grande quantité d'eau douce comprenant les Grands Lacs et le fleuve Saint-Laurent, essentiels pour le transport et la nature.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Lake Louise, Alberta" alt="Lac Louise" onload="imgLoaded(this)" onerror="imgFallback(this,'lake-louise')">
+    </div>
+    <p class="imgcaption">Lac Louise, Alberta — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 14 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 15 -->
+  <div class="page" id="p15">
+    <h2>15. Gouvernement</h2>
+    <p>Le Canada est une monarchie constitutionnelle et une démocratie parlementaire dirigée par un premier ministre et un représentant du roi.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Parliament Hill" alt="Colline du Parlement" onload="imgLoaded(this)" onerror="imgFallback(this,'parliament-hill')">
+    </div>
+    <p class="imgcaption">Colline du Parlement, Ottawa — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 15 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 16 -->
+  <div class="page" id="p16">
+    <h2>16. Histoire</h2>
+    <p>L'histoire du Canada inclut les explorations européennes de Jacques Cartier et Samuel de Champlain qui ont marqué le début de la colonisation.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Old Quebec" alt="Vieux-Québec" onload="imgLoaded(this)" onerror="imgFallback(this,'old-quebec')">
+    </div>
+    <p class="imgcaption">Vieux-Québec — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 16 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 17 -->
+  <div class="page" id="p17">
+    <h2>17. Nourriture</h2>
+    <p>La cuisine canadienne est célèbre pour la poutine, le sirop d'érable et d'autres plats influencés par les traditions françaises et britanniques.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Poutine" alt="Poutine" onload="imgLoaded(this)" onerror="imgFallback(this,'poutine-food')">
+    </div>
+    <p class="imgcaption">Poutine — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 17 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 18 -->
+  <div class="page" id="p18">
+    <h2>18. Langues</h2>
+    <p>Le Canada possède deux langues officielles, l'anglais et le français, qui sont utilisées dans l'éducation, le gouvernement et la vie quotidienne.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Montreal" alt="Montréal" onload="imgLoaded(this)" onerror="imgFallback(this,'montreal')">
+    </div>
+    <p class="imgcaption">Montréal, ville bilingue — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 18 / 19</span>
+      <button onclick="next()">Suivant &#8594;</button>
+    </div>
+  </div>
+
+  <!-- 19 -->
+  <div class="page" id="p19">
+    <h2>19. Conclusion</h2>
+    <p>Le Canada est un pays vaste, riche et diversifié, reconnu mondialement pour sa nature, sa culture et sa stabilité politique moderne.</p>
+    <div class="imgbox">
+      <div class="loader"><div class="spinner"></div></div>
+      <img data-wiki="Banff National Park" alt="Parc national Banff" onload="imgLoaded(this)" onerror="imgFallback(this,'banff-park')">
+    </div>
+    <p class="imgcaption">Parc national Banff 🇨🇦 — Wikipedia</p>
+    <div class="page-nav">
+      <button onclick="prev()">&#8592; Précédent</button>
+      <span>Page 19 / 19</span>
+      <button disabled>Suivant &#8594;</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Projet Canada 🇨🇦 | Par Yahya Elbassyouni
+</footer>
+
+<script>
+const TOTAL = 19;
+let current = 1;
+
+async function loadWikiImage(img) {
+  const title = img.getAttribute("data-wiki");
+  if (!title) return;
+  try {
+    const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&format=json&pithumbsize=1200&origin=*`;
+    const res  = await fetch(url);
+    const data = await res.json();
+    const page = Object.values(data.query.pages)[0];
+    if (page && page.thumbnail) {
+      img.src = page.thumbnail.source;
+    } else {
+      imgFallback(img, title);
+    }
+  } catch {
+    imgFallback(img, title);
+  }
+}
+
+function imgFallback(img, seed) {
+  img.src = `https://picsum.photos/seed/${encodeURIComponent(seed)}/900/400`;
+}
+
+function imgLoaded(img) {
+  img.classList.add("loaded");
+  const loader = img.previousElementSibling;
+  if (loader) loader.classList.add("hidden");
+}
+
+window.addEventListener("load", () => {
+  document.querySelectorAll("img[data-wiki]").forEach(loadWikiImage);
+});
+
+function show(n) {
+  if (n < 1 || n > TOTAL) return;
+  document.getElementById("p" + current).classList.remove("active");
+  current = n;
+  document.getElementById("p" + current).classList.add("active");
+  document.querySelectorAll("nav button").forEach((btn, i) => {
+    btn.classList.toggle("active-btn", i === current - 1);
+  });
+  document.getElementById("arrowL").disabled = (current === 1);
+  document.getElementById("arrowR").disabled = (current === TOTAL);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function prev() { show(current - 1); }
+function next() { show(current + 1); }
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft")  prev();
+  if (e.key === "ArrowRight") next();
+});
+</script>
+</body>
+</html>
